@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotação do Dólar</title>
+    <style>
+        :root {
+            --primary:#2ecc71
+            --gb:#f4f7f6
+            --text:#2c3e50 
+        }
+
+        boby {
+            font-family: "Segoe UI", 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem; 
+        }
+
+        .price {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: #95a5a6;
+        }
+
+        .update-tag {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 5px 12px;
+            background: #e8faf0;
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Dólar Comercial (USD)</h2>
+        <div class="price" id="usd-price">R$ 0,00</div>
+        <div class="status" id="update-time">Carregando....</div>
+        <span class="update-tag">LIVE</span>
+    </div>
+   
+</body>
+
+<script>
+    async function atualizarCotacao(){
+        const priceElement = document.getElementById("usd-price");
+        const timeElement = document.getElementById("update-time");
+
+        try{
+            const response = await fetch("https://economia.awesomeapi.com.br/Last/USD-BRL");
+            const data = await response.json();
+
+            // pegamos o valor de compra (bid)
+            const valor = parseFloat(data.USDBRL.bid).toLocaleString("pt-BR", {
+                style:"currency",
+                currency:"BRL"
+            });
+            
+            // atualizamos o html
+            priceElement.innerText = valor;
+
+            // formatamos a hora da ultima atualização
+            const agora = new  Date();
+            timeElement.innerText = `Atualizado em: ${agora.toLocaleTimeString("pt-BR")}`;
+        
+        }catch (error){
+            priceElement.innerText = "Erro";
+            timeElement.innerText = "Falha ao conectar a API";
+            console.error(error)
+        }
+    }
+    // chama ao carregar a pagina
+    atualizarCotacao();
+</script>
+</html>
